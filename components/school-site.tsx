@@ -7,12 +7,12 @@ import {
   ChevronRight, Heart, ShieldCheck, Music, Menu, X, HandHeart, Laptop, Globe, Trophy,
   Palette, Flag, Star, BookMarked, CheckCircle2, Languages, FlaskConical, Calculator,
   User, Calendar, Home, FileText, Send, Check, Cross, Quote, Flame, Crown,
-  HeartPulse, Download, MessageSquare, AlertCircle, Building, Atom, Beaker
+  HeartPulse, Download, MessageSquare, AlertCircle, Building, Atom, Beaker, Play
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export default function LandingPage() {
-  const [activeTab, setActiveTab] = useState<'all' | 'mdd' | 'academics'>('all')
+  const [activeTab, setActiveTab] = useState<'all' | 'mdd' | 'academics' | 'events'>('all')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [currentSlide, setCurrentSlide] = useState(0)
   const [badgeLoaded, setBadgeLoaded] = useState(false)
@@ -86,7 +86,7 @@ export default function LandingPage() {
 
   const coreValues = ['Devout', 'Responsibility', 'Ethical', 'Admirable', 'Diligent', 'Excellence', 'Dependable']
 
-  // ============ ACADEMIC HIGHLIGHTS (for preview) ============
+  // ============ ACADEMIC HIGHLIGHTS ============
   const academicFeatures = [
     { icon: BookOpen, title: 'O\'Level Curriculum', desc: 'Full national curriculum with 15+ subjects' },
     { icon: GraduationCap, title: 'A\'Level Combinations', desc: 'Both Sciences and Arts combinations' },
@@ -96,8 +96,26 @@ export default function LandingPage() {
     { icon: Award, title: 'Academic Excellence', desc: 'Consistent strong performance in national exams' },
   ]
 
-  // ============ GALLERY (Curated) ============
+  // ============ GALLERY (Cleaned up - images fixed on disk) ============
   const galleryPreview = [
+    // Agric Video + Images
+    { src: '/images/agric.mp4', title: 'Agriculture in Action', category: 'academics', description: 'Practical agriculture skills — video', isVideo: true },
+    { src: '/images/agric1.jpeg', title: 'Agriculture Practicals', category: 'academics', description: 'Students in agricultural training' },
+    { src: '/images/agric2.jpeg', title: 'Farm Work', category: 'academics', description: 'Hands-on agriculture learning' },
+    
+    // Parade Images
+    { src: '/images/parade1.jpeg', title: 'School Parade', category: 'events', description: 'Students on parade' },
+    { src: '/images/parade2.jpeg', title: 'Parade Formation', category: 'events', description: 'Disciplined parade display' },
+    { src: '/images/parade3.jpeg', title: 'Ceremonial Parade', category: 'events', description: 'School ceremonial event' },
+    { src: '/images/parade4.jpeg', title: 'Parade March', category: 'events', description: 'Marching students' },
+    { src: '/images/parade5.jpeg', title: 'Parade Highlights', category: 'events', description: 'Parade day highlights' },
+    
+    // UNEB Images
+    { src: '/images/uneb 3.jpeg', title: 'UNEB Exam Session', category: 'academics', description: 'National exam preparation' },
+    { src: '/images/uneb1.jpeg', title: 'UNEB Center', category: 'academics', description: 'UNEB examination center' },
+    { src: '/images/uneb2.jpeg', title: 'UNEB Students', category: 'academics', description: 'Students during UNEB exams' },
+    
+    // MDD Series
     { src: '/images/MDD.jpg', title: 'MDD Festival', category: 'mdd', description: 'Annual Music, Dance & Drama festival' },
     { src: '/images/MDD1.jpg', title: 'Stage Performance', category: 'mdd', description: 'Students on stage' },
     { src: '/images/MDD2.jpg', title: 'MDD Performance', category: 'mdd', description: 'Cultural dance performance' },
@@ -114,14 +132,16 @@ export default function LandingPage() {
     { src: '/images/MDD13.jpg', title: 'Drama Performance', category: 'mdd', description: 'Drama presentation' },
     { src: '/images/MDD14.jpg', title: 'Cultural Dance', category: 'mdd', description: 'Cultural dance' },
     { src: '/images/MDD15.jpg', title: 'Finale', category: 'mdd', description: 'Grand finale' },
-    { src: '/images/PARENTS.jpg', title: 'Parent Engagement', category: 'academics', description: 'Parents meeting day' },
-    { src: '/images/WhatsApp Image 2026-09-21 at 1.37.29 PM.jpeg', title: 'School Moment', category: 'academics', description: 'Recent school activity' },
-    { src: '/images/WhatsApp Image 2026-09-21 at 1.37.31 PM.jpeg', title: 'School Moment', category: 'academics', description: 'Recent school activity' },
-    { src: '/images/WhatsApp Image 2026-09-21 at 1.37.33 PM.jpeg', title: 'School Moment', category: 'academics', description: 'Recent school activity' },
-    { src: '/images/WhatsApp Image 2026-09-23 at 1.01.14 PM.jpeg', title: 'School Moment', category: 'academics', description: 'Recent school activity' },
-    { src: '/images/WhatsApp Image 2026-09-23 at 1.01.44 PM.jpeg', title: 'School Moment', category: 'academics', description: 'Recent school activity' },
-    { src: '/images/WhatsApp Image 2026-09-23 at 1.02.16 PM.jpeg', title: 'School Moment', category: 'academics', description: 'Recent school activity' },
-    { src: '/images/WhatsApp Image 2026-09-23 at 1.02.22 PM.jpeg', title: 'School Moment', category: 'academics', description: 'Recent school activity' },
+    
+    // School Moments
+    { src: '/images/PARENTS.jpg', title: 'Parent Engagement', category: 'events', description: 'Parents meeting day' },
+    { src: '/images/WhatsApp Image 2026-09-21 at 1.37.29 PM.jpeg', title: 'School Moment', category: 'events', description: 'Recent school activity' },
+    { src: '/images/WhatsApp Image 2026-09-21 at 1.37.31 PM.jpeg', title: 'School Moment', category: 'events', description: 'Recent school activity' },
+    { src: '/images/WhatsApp Image 2026-09-21 at 1.37.33 PM.jpeg', title: 'School Moment', category: 'events', description: 'Recent school activity' },
+    { src: '/images/WhatsApp Image 2026-09-23 at 1.01.14 PM.jpeg', title: 'School Moment', category: 'events', description: 'Recent school activity' },
+    { src: '/images/WhatsApp Image 2026-09-23 at 1.01.44 PM.jpeg', title: 'School Moment', category: 'events', description: 'Recent school activity' },
+    { src: '/images/WhatsApp Image 2026-09-23 at 1.02.16 PM.jpeg', title: 'School Moment', category: 'events', description: 'Recent school activity' },
+    { src: '/images/WhatsApp Image 2026-09-23 at 1.02.22 PM.jpeg', title: 'School Moment', category: 'events', description: 'Recent school activity' },
   ]
 
   const filteredGallery = activeTab === 'all' ? galleryPreview : galleryPreview.filter(item => item.category === activeTab)
@@ -663,8 +683,8 @@ export default function LandingPage() {
               <p className="text-xs font-bold uppercase tracking-widest text-[#e7bd5f]">Campus Highlights</p>
               <h2 className="text-3xl font-serif font-bold text-white mt-1 drop-shadow-lg">Life at St. Kalooli Lwanga</h2>
             </div>
-            <div className="flex gap-2 p-1 bg-white/95 backdrop-blur-md rounded-xl border border-white/40 self-start md:self-auto shadow-lg">
-              {(['all', 'mdd', 'academics'] as const).map((tab) => (
+            <div className="flex gap-2 p-1 bg-white/95 backdrop-blur-md rounded-xl border border-white/40 self-start md:self-auto shadow-lg flex-wrap">
+              {(['all', 'mdd', 'academics', 'events'] as const).map((tab) => (
                 <button key={tab} onClick={() => setActiveTab(tab)}
                   className={`px-4 py-2 rounded-lg text-xs font-semibold capitalize transition-all ${
                     activeTab === tab ? 'bg-[#142f4a] text-white shadow-md' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -678,7 +698,21 @@ export default function LandingPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredGallery.map((img, i) => (
               <div key={i} className="group relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#142f4a] to-[#1a3a5c] border border-white/30 aspect-square shadow-xl hover:shadow-2xl transition-shadow">
-                <img src={img.src} alt={img.title} className="size-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" />
+                {img.isVideo ? (
+                  <div className="size-full flex items-center justify-center bg-gradient-to-br from-[#1f9d58] to-[#142f4a]">
+                    <div className="text-center">
+                      <Play size={48} className="text-white mx-auto mb-2" fill="white" />
+                      <p className="text-xs font-bold uppercase tracking-widest text-white">Video</p>
+                    </div>
+                  </div>
+                ) : (
+                  <img 
+                    src={img.src} 
+                    alt={img.title} 
+                    className="size-full object-cover transition duration-500 group-hover:scale-110" 
+                    loading="lazy" 
+                  />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end text-white">
                   <p className="text-xs font-semibold">{img.title}</p>
                   <p className="text-[10px] text-white/70 mt-0.5 line-clamp-2">{img.description}</p>
