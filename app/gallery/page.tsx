@@ -9,20 +9,43 @@ import { SiteFooter } from '@/components/site-footer'
 export default function GalleryPage() {
   const [activeTab, setActiveTab] = useState<'all' | 'mdd' | 'academics' | 'events'>('all')
   
-  // State for the lightbox modal (FIXED: Added 'description' to the type)
+  // State for the lightbox modal
   const [selectedMedia, setSelectedMedia] = useState<{ 
     src: string
     title: string
     description: string
     isVideo?: boolean 
+    thumbnail?: string
   } | null>(null)
 
   // ============ FULL GALLERY DATA ============
   const galleryImages = [
-    // Agric Video + Images
-    { src: '/images/agric.mp4', title: 'Agriculture in Action', category: 'academics', description: 'Practical agriculture skills — video', isVideo: true },
+    // Agric Video + Images (Added thumbnail: agric1.jpeg)
+    { 
+      src: '/images/agric.mp4', 
+      title: 'Agriculture in Action', 
+      category: 'academics', 
+      description: 'Practical agriculture skills — video', 
+      isVideo: true,
+      thumbnail: '/images/agric1.jpeg' 
+    },
     { src: '/images/agric1.jpeg', title: 'Agriculture Practicals', category: 'academics', description: 'Students in agricultural training' },
     { src: '/images/agric2.jpeg', title: 'Farm Work', category: 'academics', description: 'Hands-on agriculture learning' },
+
+    // Lab Video + Images (Added thumbnail: lab1.jpeg)
+    { 
+      src: '/images/labVid.mp4', 
+      title: 'Science Lab in Action', 
+      category: 'academics', 
+      description: 'Students conducting science experiments — video', 
+      isVideo: true,
+      thumbnail: '/images/lab1.jpeg'
+    },
+    { src: '/images/lab1.jpeg', title: 'Science Laboratory', category: 'academics', description: 'Our modern science lab' },
+    { src: '/images/lab2.jpeg', title: 'Practical Experiments', category: 'academics', description: 'Students in practical sessions' },
+    { src: '/images/lab3.jpeg', title: 'Chemistry Lab', category: 'academics', description: 'Chemistry experiments in progress' },
+    { src: '/images/lab4.jpeg', title: 'Biology Lab', category: 'academics', description: 'Biology practicals and study' },
+    { src: '/images/lab5.jpeg', title: 'Physics Lab', category: 'academics', description: 'Physics equipment and experiments' },
     
     // Parade Images
     { src: '/images/parade1.jpeg', title: 'School Parade', category: 'events', description: 'Students on parade' },
@@ -122,11 +145,20 @@ export default function GalleryPage() {
               onClick={() => setSelectedMedia(img)}
               className="group relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#142f4a] to-[#1a3a5c] border border-white/10 aspect-square shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1 cursor-pointer"
             >
+              {/* Display thumbnail if it's a video, otherwise display the image */}
               {img.isVideo ? (
-                <div className="size-full flex items-center justify-center bg-gradient-to-br from-[#1f9d58] to-[#142f4a]">
-                  <div className="text-center group-hover:scale-110 transition-transform duration-300">
-                    <Play size={48} className="text-white mx-auto mb-2" fill="white" />
-                    <p className="text-xs font-bold uppercase tracking-widest text-white">Play Video</p>
+                <div className="relative size-full">
+                  <img 
+                    src={img.thumbnail} 
+                    alt={img.title} 
+                    className="size-full object-cover transition duration-500 group-hover:scale-110" 
+                    loading="lazy" 
+                  />
+                  {/* Video Play Button Overlay */}
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/10 transition-colors">
+                    <div className="size-16 rounded-full bg-[#1f9d58]/90 flex items-center justify-center shadow-xl transform group-hover:scale-110 transition-transform">
+                      <Play size={28} className="text-white ml-1" fill="white" />
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -137,6 +169,8 @@ export default function GalleryPage() {
                   loading="lazy" 
                 />
               )}
+              
+              {/* Hover Text Overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-end text-white">
                 <p className="text-sm font-semibold">{img.title}</p>
                 <p className="text-[11px] text-white/70 mt-1 line-clamp-2">{img.description}</p>
