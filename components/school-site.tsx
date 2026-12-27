@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
   GraduationCap, BookOpen, Award, ArrowRight, Phone, Mail, MapPin, Sparkles,
-  ChevronRight, Heart, ShieldCheck, Music, HandHeart, Laptop, Globe, Trophy,
+  ChevronLeft, ChevronRight, Heart, ShieldCheck, Music, HandHeart, Laptop, Globe, Trophy, Pause,
   Palette, Flag, Star, BookMarked, CheckCircle2, FileText, Cross, Quote, Crown,
   Download, MessageSquare, Atom, Play
 } from 'lucide-react'
@@ -14,9 +14,12 @@ import { loadCms, settingMap } from '@/lib/cms'
 
 export default function LandingPage() {
   const [activeTab, setActiveTab] = useState<'all' | 'mdd' | 'academics' | 'events'>('all')
+  const [gallerySlide, setGallerySlide] = useState(0)
+  const [galleryPaused, setGalleryPaused] = useState(false)
+  const [galleryHovered, setGalleryHovered] = useState(false)
   const [currentSlide, setCurrentSlide] = useState(0)
   const [badgeLoaded, setBadgeLoaded] = useState(true)
-  const [cmsGallery, setCmsGallery] = useState<{ src: string; title: string; category: string; description: string; isVideo?: boolean }[] | null>(null)
+  const [cmsGallery, setCmsGallery] = useState<{ src: string; title: string; category: string; description: string; isVideo?: boolean; thumbnail?: string }[] | null>(null)
   const [cmsLeadership, setCmsLeadership] = useState<{ name: string; role: string; image: string }[] | null>(null)
   const [cmsSettings, setCmsSettings] = useState<Record<string, string>>({})
 
@@ -50,6 +53,9 @@ export default function LandingPage() {
           category: item.category === 'campus' ? 'events' : item.category,
           description: item.description || '',
           isVideo: item.media_type === 'video',
+          thumbnail: item.thumb_path
+            ? (item.thumb_path.startsWith('/') ? item.thumb_path : `/${item.thumb_path}`)
+            : (item.file_path.startsWith('/') ? item.file_path : `/${item.file_path}`),
         })))
       }
       if (payload.leadership.length) {
@@ -122,7 +128,7 @@ export default function LandingPage() {
   // ============ GALLERY (Cleaned up - images fixed on disk) ============
   const galleryPreview = [
     // Agric Video + Images
-    { src: '/images/agric.mp4', title: 'Agriculture in Action', category: 'academics', description: 'Practical agriculture skills — video', isVideo: true },
+    { src: '/images/agric.mp4', title: 'Agriculture in Action', category: 'academics', description: 'Practical agriculture skills — video', isVideo: true, thumbnail: '/images/agric1.jpeg' },
     { src: '/images/agric1.jpeg', title: 'Agriculture Practicals', category: 'academics', description: 'Students in agricultural training' },
     { src: '/images/agric2.jpeg', title: 'Farm Work', category: 'academics', description: 'Hands-on agriculture learning' },
     
@@ -169,7 +175,28 @@ export default function LandingPage() {
 
   const liveGallery = cmsGallery ?? galleryPreview
   const liveLeadership = cmsLeadership ?? leadership
-  const filteredGallery = (activeTab === 'all' ? liveGallery : liveGallery.filter(item => item.category === activeTab)).slice(0, 8)
+  const landingGalleryItems = activeTab === 'all' ? liveGallery : liveGallery.filter(item => item.category === activeTab)
+  const filteredGallery = landingGalleryItems.slice(0, 8)
+  const safeGallerySlide = filteredGallery.length === 0 ? 0 : Math.min(gallerySlide, filteredGallery.length - 1)
+  const featuredGalleryItem = filteredGallery[safeGallerySlide] ?? filteredGallery[0]
+  const galleryAutoPaused = galleryPaused || galleryHovered
+
+  useEffect(() => {
+    setGallerySlide(0)
+  }, [activeTab])
+
+  useEffect(() => {
+    if (gallerySlide >= filteredGallery.length) setGallerySlide(0)
+  }, [gallerySlide, filteredGallery.length])
+
+  useEffect(() => {
+    if (galleryAutoPaused || filteredGallery.length < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => {
+      setGallerySlide((index) => (index + 1) % filteredGallery.length)
+    }, 4200)
+    return () => window.clearInterval(timer)
+  }, [galleryAutoPaused, filteredGallery.length, activeTab])
 
   const schoolInfo = {
     name: 'St. Kalooli Lwanga SS Mulajje',
@@ -208,10 +235,10 @@ export default function LandingPage() {
             decoding="async"
           />
         ))}
-        <div className="absolute inset-0 bg-[#0d2338]/70" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#142f4a]/70 via-[#0d2338]/50 to-[#142f4a]/75" />
-        <div className="absolute inset-0 bg-slate-900/10 backdrop-blur-[1px]" />
-        <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#e7bd5f_1px,transparent_1px)] [background-size:28px_28px]" />
+        <div className="absolute inset-0 bg-[#0d2338]/35" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0d2338]/60 via-[#0d2338]/30 to-[#0d2338]/20" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0d2338]/20 via-transparent to-[#0d2338]/45" />
+        <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#e7bd5f_1px,transparent_1px)] [background-size:28px_28px]" />
       </div>
 
       {/* ============ CONTENT WRAPPER ============ */}
@@ -227,14 +254,14 @@ export default function LandingPage() {
                   <Sparkles size={14} /> Catholic Founded · Government Aided Since 2011
                 </div>
 
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold leading-[1.08] tracking-tight drop-shadow-2xl">
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold leading-[1.08] tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)]">
                   A Foundation for <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e7bd5f] via-[#f3d387] to-[#bd703f]">
                     Purposeful Lives
                   </span>
                 </h1>
 
-                <p className="text-base sm:text-lg text-slate-100 max-w-2xl font-light leading-relaxed mx-auto lg:mx-0 drop-shadow-lg">
+                <p className="text-base sm:text-lg text-white max-w-2xl font-light leading-relaxed mx-auto lg:mx-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
                   St. Kalooli Lwanga SS Mulajje has nurtured young generations of the Mulajje community and the entire Uganda — a Catholic-founded, government-aided secondary school committed to producing educated, self-reliant, patriotic and God-fearing citizens.
                 </p>
 
@@ -380,7 +407,7 @@ export default function LandingPage() {
         <section className="max-w-7xl mx-auto px-6 py-16">
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
             <p className="text-xs font-bold uppercase tracking-widest text-[#e7bd5f]">Why Choose Us</p>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-lg">
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">
               A Foundation for Lifelong Success
             </h2>
           </div>
@@ -403,7 +430,7 @@ export default function LandingPage() {
         <section className="max-w-7xl mx-auto px-6 py-16">
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
             <p className="text-xs font-bold uppercase tracking-widest text-[#e7bd5f]">Academic Excellence</p>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-lg">
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">
               Preparing Learners for the Future
             </h2>
             <p className="text-slate-100 text-sm sm:text-base drop-shadow">
@@ -436,7 +463,7 @@ export default function LandingPage() {
         <section className="max-w-7xl mx-auto px-6 py-16">
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
             <p className="text-xs font-bold uppercase tracking-widest text-[#e7bd5f]">School Houses</p>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-lg">
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">
               Four Houses. One Family.
             </h2>
             <p className="text-slate-100 text-sm sm:text-base drop-shadow">
@@ -461,7 +488,7 @@ export default function LandingPage() {
         <section className="max-w-7xl mx-auto px-6 py-16">
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
             <p className="text-xs font-bold uppercase tracking-widest text-[#e7bd5f]">Beyond the Classroom</p>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-lg">
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">
               Co-Curricular Activities
             </h2>
           </div>
@@ -484,7 +511,7 @@ export default function LandingPage() {
         <section className="max-w-7xl mx-auto px-6 py-16">
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
             <p className="text-xs font-bold uppercase tracking-widest text-[#e7bd5f]">Our Leadership</p>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-lg">
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">
               Guiding Our Mission Forward
             </h2>
           </div>
@@ -596,16 +623,17 @@ export default function LandingPage() {
 
         {/* ============ GALLERY ============ */}
         <section className="max-w-7xl mx-auto px-6 py-16">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-[#e7bd5f]">Campus Highlights</p>
-              <h2 className="text-3xl font-serif font-bold text-white mt-1 drop-shadow-lg">Life at St. Kalooli Lwanga</h2>
+              <h2 className="text-3xl font-serif font-bold text-white mt-1 drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">Life at St. Kalooli Lwanga</h2>
+              <p className="mt-2 max-w-xl text-sm text-white/80">This gallery plays automatically. Hover to pause, or use the arrows anytime.</p>
             </div>
-            <div className="flex gap-2 p-1 bg-white/95 backdrop-blur-md rounded-xl border border-white/40 self-start md:self-auto shadow-lg flex-wrap">
+            <div className="flex gap-2 overflow-x-auto self-start md:self-auto">
               {(['all', 'mdd', 'academics', 'events'] as const).map((tab) => (
                 <button key={tab} onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-2 rounded-lg text-xs font-semibold capitalize transition-all ${
-                    activeTab === tab ? 'bg-[#142f4a] text-white shadow-md' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold capitalize transition-all ${
+                    activeTab === tab ? 'bg-[#e7bd5f] text-[#142f4a] shadow-md' : 'bg-white/90 text-slate-600 hover:bg-white'
                   }`}>
                   {tab === 'mdd' ? 'MDD & Arts' : tab}
                 </button>
@@ -613,35 +641,110 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {filteredGallery.map((img, i) => (
-              <div key={i} className="group overflow-hidden rounded-2xl border border-white/30 bg-white shadow-xl transition-shadow hover:shadow-2xl">
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#10283f]">
-                  {img.isVideo ? (
-                    <div className="flex size-full items-center justify-center bg-gradient-to-br from-[#1f9d58] to-[#142f4a]">
-                      <div className="text-center">
-                        <Play size={48} className="mx-auto mb-2 text-white" fill="white" />
-                        <p className="text-xs font-bold uppercase tracking-widest text-white">Video</p>
-                      </div>
-                    </div>
-                  ) : (
-                    <FastImage
-                      src={img.src}
-                      alt={img.title}
-                      className="size-full object-contain object-center"
-                    />
+          {featuredGalleryItem && (
+            <div
+              className="overflow-hidden rounded-[2rem] bg-white text-[#142f4a] shadow-xl md:grid md:grid-cols-[1.15fr_0.85fr]"
+              onMouseEnter={() => {
+                if (window.matchMedia('(hover: hover)').matches) setGalleryHovered(true)
+              }}
+              onMouseLeave={() => setGalleryHovered(false)}
+            >
+              <div className="relative aspect-[16/10] overflow-hidden bg-[#10283f] md:aspect-auto md:min-h-[380px]">
+                <Link
+                  key={`${featuredGalleryItem.src}-${gallerySlide}`}
+                  href="/gallery"
+                  className="animate-slide-fade absolute inset-0"
+                  aria-label={`Open ${featuredGalleryItem.title} in the gallery`}
+                >
+                  <FastImage
+                    src={featuredGalleryItem.isVideo ? (featuredGalleryItem.thumbnail || featuredGalleryItem.src) : featuredGalleryItem.src}
+                    alt={featuredGalleryItem.title}
+                    className="size-full object-cover"
+                    priority
+                  />
+                  {featuredGalleryItem.isVideo && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                      <span className="flex size-14 items-center justify-center rounded-full bg-[#1f9d58] text-white shadow-lg">
+                        <Play size={22} className="ml-0.5" fill="white" />
+                      </span>
+                    </span>
                   )}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setGallerySlide((index) => (index - 1 + filteredGallery.length) % filteredGallery.length)}
+                  className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-2.5 text-[#142f4a] shadow-md transition hover:bg-white"
+                  aria-label="Previous featured photo"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGallerySlide((index) => (index + 1) % filteredGallery.length)}
+                  className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-2.5 text-[#142f4a] shadow-md transition hover:bg-white"
+                  aria-label="Next featured photo"
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </div>
+              <div key={`landing-caption-${featuredGalleryItem.src}-${gallerySlide}`} className="animate-slide-fade flex flex-col justify-center p-6 sm:p-8">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#bd703f]">
+                  {featuredGalleryItem.isVideo ? 'Video' : featuredGalleryItem.category === 'mdd' ? 'MDD & Arts' : featuredGalleryItem.category} · {safeGallerySlide + 1} / {filteredGallery.length}
+                </p>
+                <h3 className="mt-4 font-serif text-2xl font-semibold leading-tight sm:text-3xl">{featuredGalleryItem.title}</h3>
+                <p className="mt-4 text-sm leading-7 text-slate-500">{featuredGalleryItem.description}</p>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <Link href="/gallery" className="rounded-full bg-[#142f4a] px-5 py-2.5 text-sm font-semibold text-white">
+                    Open gallery
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setGalleryPaused((paused) => !paused)}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#142f4a]/15 px-4 py-2.5 text-sm font-semibold"
+                  >
+                    {galleryPaused ? <Play size={14} /> : <Pause size={14} />}
+                    {galleryPaused ? 'Play' : 'Pause'}
+                  </button>
                 </div>
-                <div className="p-3 text-left">
-                  <p className="text-sm font-semibold text-[#142f4a]">{img.title}</p>
-                  <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{img.description}</p>
+                <div className="mt-6 h-1 overflow-hidden rounded-full bg-[#142f4a]/10">
+                  <div
+                    key={`landing-progress-${gallerySlide}-${galleryAutoPaused}`}
+                    className={`h-full rounded-full bg-[#e7bd5f] ${galleryAutoPaused ? 'w-1/3' : 'gallery-progress w-full'}`}
+                  />
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          )}
 
-          <div className="mt-12 text-center">
-            <Link href="/gallery" className="inline-flex items-center justify-center rounded-full border border-white/40 bg-white/95 backdrop-blur-md hover:bg-white text-[#142f4a] font-semibold px-8 py-3 text-sm shadow-lg transition-all hover:-translate-y-0.5">
+          {landingGalleryItems.length > 0 && (
+            <div className="mt-8 overflow-hidden">
+              <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
+                Campus · Lessons · MDD · Events — hover to pause
+              </p>
+              <div className="gallery-marquee flex w-max gap-3">
+                {[...landingGalleryItems.slice(0, 16), ...landingGalleryItems.slice(0, 16)].map((item, index) => (
+                  <Link
+                    key={`${item.src}-landing-marquee-${index}`}
+                    href="/gallery"
+                    className="relative h-28 w-40 shrink-0 overflow-hidden rounded-2xl shadow-md sm:h-36 sm:w-52"
+                  >
+                    <FastImage
+                      src={item.isVideo ? (item.thumbnail || item.src) : item.src}
+                      alt={item.title}
+                      className="size-full object-cover"
+                      thumb
+                    />
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 py-2 text-left text-[11px] font-semibold text-white">
+                      {item.title}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="mt-10 text-center">
+            <Link href="/gallery" className="inline-flex items-center justify-center rounded-full bg-[#e7bd5f] px-8 py-3 text-sm font-semibold text-[#142f4a] shadow-lg transition-all hover:-translate-y-0.5 hover:bg-[#f0cc7a]">
               View Full School Gallery <ChevronRight size={16} className="ml-1" />
             </Link>
           </div>
@@ -651,7 +754,7 @@ export default function LandingPage() {
         <section className="max-w-7xl mx-auto px-6 py-16">
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
             <p className="text-xs font-bold uppercase tracking-widest text-[#e7bd5f]">Our Compass</p>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-lg">
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">
               Faith in Action. Excellence in Practice.
             </h2>
           </div>
@@ -794,7 +897,7 @@ export default function LandingPage() {
         <section className="max-w-7xl mx-auto px-6 py-16" id="support">
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
             <p className="text-xs font-bold uppercase tracking-widest text-[#e7bd5f]">Support Our Mission</p>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-lg">
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">
               Partner With Us to Transform Lives
             </h2>
             <p className="text-slate-100 text-sm sm:text-base drop-shadow">
@@ -953,7 +1056,7 @@ export default function LandingPage() {
 
         {/* ============ CTA ============ */}
         <section className="max-w-5xl mx-auto px-6 py-16 text-center space-y-6">
-          <h2 className="text-3xl sm:text-5xl font-serif font-bold text-white drop-shadow-lg">Ready to Join Our Community?</h2>
+          <h2 className="text-3xl sm:text-5xl font-serif font-bold text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">Ready to Join Our Community?</h2>
           <p className="text-slate-100 max-w-2xl mx-auto text-base sm:text-lg drop-shadow">
             Applications for the upcoming academic year are now open. Get in touch with our admissions office to schedule a campus tour.
           </p>
@@ -1010,6 +1113,7 @@ export default function LandingPage() {
                 <li><Link href="/saint-of-the-day" className="hover:text-white transition">Saint of the Day</Link></li>
                 <li><Link href="/contact" className="hover:text-white transition">Inquiry & Feedback</Link></li>
                 <li><Link href="/support" className="hover:text-white transition">Support / Donate</Link></li>
+                <li><a href="/staff-login/" className="hover:text-white transition">Staff login</a></li>
               </ul>
             </div>
             <div>

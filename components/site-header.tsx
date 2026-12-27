@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, Phone, Mail, HandHeart, ArrowRight, ChevronDown } from 'lucide-react'
+import { Menu, X, Phone, Mail, HandHeart, ArrowRight, ChevronDown, LogIn } from 'lucide-react'
 
 const navLinks = [
   { name: 'Home', href: '/' },
@@ -75,6 +75,9 @@ export function SiteHeader() {
             <Link href="/support" className="hidden items-center gap-1 hover:text-white sm:flex">
               <HandHeart size={12} /> Support Us
             </Link>
+            <a href="/staff-login/" className="inline-flex items-center gap-1 font-semibold text-[#e7bd5f] hover:text-white">
+              <LogIn size={12} /> Staff login
+            </a>
           </div>
         </div>
       </div>
@@ -138,7 +141,13 @@ export function SiteHeader() {
             </div>
           </nav>
 
-          <div className="hidden items-center xl:flex">
+          <div className="hidden items-center gap-2 xl:flex">
+            <a
+              href="/staff-login/"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-[#e7bd5f] hover:text-[#e7bd5f]"
+            >
+              <LogIn size={15} /> Staff login
+            </a>
             <Link
               href="/admissions/apply"
               className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#c9844a] to-[#bd703f] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#bd703f]/30 transition hover:brightness-110"
@@ -173,6 +182,13 @@ export function SiteHeader() {
                 </Link>
               ))}
             </div>
+            <a
+              href="/staff-login/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="mt-3 flex items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white"
+            >
+              <LogIn size={15} /> Staff login
+            </a>
             <Link
               href="/admissions/apply"
               onClick={() => setMobileMenuOpen(false)}

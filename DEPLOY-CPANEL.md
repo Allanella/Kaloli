@@ -38,7 +38,7 @@ This creates an `out/` folder with the public website plus the PHP admin system.
    - Host: `localhost`
    - Database name, user and password from cPanel
    - A first admin password of at least 8 characters
-3. After success, open `https://your-domain/admin/`
+3. After success, open `https://your-domain/admin/` or click **Staff login** on the website.
 4. Sign in with username `admin` and the password you set.
 5. Change the password immediately.
 

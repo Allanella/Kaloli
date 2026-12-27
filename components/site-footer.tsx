@@ -50,7 +50,7 @@ export function SiteFooter() {
               <li><Link href="/saint-of-the-day" className="hover:text-white transition">Saint of the Day</Link></li>
               <li><Link href="/contact" className="hover:text-white transition">Inquiry & Feedback</Link></li>
                 <li><Link href="/support" className="hover:text-white transition">Support / Donate</Link></li>
-                <li><a href="/admin/" className="hover:text-white transition">Staff admin</a></li>
+                <li><a href="/staff-login/" className="hover:text-white transition">Staff login</a></li>
             </ul>
           </div>
           <div>

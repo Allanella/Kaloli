@@ -18,6 +18,10 @@ async function copyDir(from, to) {
 
 await copyDir(cpanelDir, outDir)
 
+for (const leftover of ['admin/index.html', 'admin/index.txt', 'admin.html']) {
+  await fs.rm(path.join(outDir, leftover), { force: true })
+}
+
 const htaccess = `RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
