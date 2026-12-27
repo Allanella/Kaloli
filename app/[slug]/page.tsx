@@ -12,6 +12,10 @@ const pageCopy: Record<string, { eyebrow: string; title: string; intro: string }
   news: { eyebrow: 'Updates', title: 'News and announcements.', intro: 'This space is ready for school news, academic updates, events and community announcements.' },
 }
 
+export function generateStaticParams() {
+  return ['about', 'academics', 'admissions', 'leadership', 'gallery', 'contact', 'news', 'fees', 'term-dates'].map((slug) => ({ slug }))
+}
+
 export default async function InnerPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const copy = pageCopy[slug] ?? pageCopy.about

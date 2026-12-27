@@ -3,11 +3,12 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import {
-  ArrowLeft, BookOpen, GraduationCap, Home, Building, Download, Printer,
-  CheckCircle2, Info, Wallet, FileText, Sparkles, Users, ShoppingBag,
+  BookOpen, GraduationCap, Home, Building, Download, Printer,
+  Info, Wallet, FileText, Sparkles, ShoppingBag,
   AlertCircle, Phone, Mail
 } from 'lucide-react'
 import { requirements, olevelDayFees, olevelDayTotals, feesNote, schoolMotto } from '@/data/requirements'
+import { SiteHeader } from '@/components/site-header'
 
 const iconMap: Record<string, any> = {
   BookOpen,
@@ -49,10 +50,6 @@ const colorMap: Record<string, { bg: string; border: string; text: string; badge
 
 export default function DownloadsPage() {
   const [activeTab, setActiveTab] = useState(requirements[0].id)
-  const [badgeLoaded, setBadgeLoaded] = useState(false)
-
-  const badgeSource = '/images/school-badge.png'
-  const fallbackBadge = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-kv7j1kFuiliMHehVyPm10Xb3zfcVzL.png'
 
   const schoolInfo = {
     name: 'St. Kalooli Lwanga SS Mulajje',
@@ -72,53 +69,18 @@ export default function DownloadsPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0d2338] via-[#142f4a] to-[#0d2338] text-white">
 
-      {/* Top banner */}
+      <SiteHeader />
+
       <div className="bg-[#bd703f] text-white text-xs py-2 px-4 print:hidden">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <span className="font-bold uppercase tracking-widest flex items-center gap-2">
             <FileText size={13} /> Requirements & Downloads
           </span>
-          <Link href="/" className="hover:underline flex items-center gap-1">
-            <ArrowLeft size={12} /> Back to Home
-          </Link>
+          <button onClick={handlePrint} className="inline-flex items-center gap-1 hover:underline">
+            <Printer size={12} /> Print
+          </button>
         </div>
       </div>
-
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-[#142f4a]/95 backdrop-blur-md border-b border-white/10 print:hidden">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="relative size-12 rounded-full bg-white p-1 shadow-lg ring-2 ring-[#e7bd5f]/40 overflow-hidden shrink-0">
-              {!badgeLoaded && <div className="absolute inset-0 bg-slate-200 animate-pulse rounded-full" />}
-              <img
-                src={badgeSource}
-                alt="School Badge"
-                className={`size-full object-contain transition-opacity duration-300 ${badgeLoaded ? 'opacity-100' : 'opacity-0'}`}
-                onLoad={() => setBadgeLoaded(true)}
-                onError={(e) => { e.currentTarget.src = fallbackBadge; setBadgeLoaded(true) }}
-              />
-            </div>
-            <div>
-              <p className="font-serif font-bold text-base leading-none text-white">St. Kalooli Lwanga</p>
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#e7bd5f] mt-1">SS Mulajje</p>
-            </div>
-          </Link>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handlePrint}
-              className="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-slate-200 hover:text-[#e7bd5f] transition"
-            >
-              <Printer size={15} /> Print
-            </button>
-            <Link
-              href="/"
-              className="text-sm font-medium text-slate-200 hover:text-[#e7bd5f] transition flex items-center gap-1.5"
-            >
-              <ArrowLeft size={15} /> Home
-            </Link>
-          </div>
-        </div>
-      </header>
 
       {/* Hero */}
       <section className="relative overflow-hidden py-16 lg:py-20 print:py-6">

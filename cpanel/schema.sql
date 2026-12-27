@@ -1,0 +1,304 @@
+-- St. Kalooli Lwanga SS Mulajje
+-- All tables live in the cPanel MySQL database created for this site.
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(150) NOT NULL,
+  username VARCHAR(80) NOT NULL UNIQUE,
+  email VARCHAR(150) DEFAULT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('admin','headteacher','dos','teacher','bursar','class_teacher') NOT NULL DEFAULT 'teacher',
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  must_change_password TINYINT(1) NOT NULL DEFAULT 1,
+  last_login_at DATETIME DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS settings (
+  setting_key VARCHAR(80) PRIMARY KEY,
+  setting_value TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pages (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(80) NOT NULL UNIQUE,
+  title VARCHAR(180) NOT NULL,
+  eyebrow VARCHAR(120) DEFAULT NULL,
+  intro TEXT,
+  body MEDIUMTEXT,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS gallery_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(180) NOT NULL,
+  description VARCHAR(255) DEFAULT NULL,
+  category ENUM('mdd','academics','events','campus') NOT NULL DEFAULT 'campus',
+  file_path VARCHAR(255) NOT NULL,
+  thumb_path VARCHAR(255) DEFAULT NULL,
+  media_type ENUM('image','video') NOT NULL DEFAULT 'image',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_published TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS news_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(180) NOT NULL,
+  summary VARCHAR(255) DEFAULT NULL,
+  body MEDIUMTEXT,
+  image_path VARCHAR(255) DEFAULT NULL,
+  is_published TINYINT(1) NOT NULL DEFAULT 1,
+  published_at DATE DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS leadership (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(150) NOT NULL,
+  role_title VARCHAR(120) NOT NULL,
+  bio TEXT,
+  photo_path VARCHAR(255) DEFAULT NULL,
+  group_name ENUM('current','former','staff') NOT NULL DEFAULT 'current',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_published TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS inquiries (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(150) NOT NULL,
+  gender VARCHAR(20) DEFAULT NULL,
+  contact VARCHAR(80) DEFAULT NULL,
+  email VARCHAR(150) DEFAULT NULL,
+  inquiry_type VARCHAR(80) DEFAULT NULL,
+  subject VARCHAR(180) DEFAULT NULL,
+  message TEXT NOT NULL,
+  status ENUM('new','read','closed') NOT NULL DEFAULT 'new',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS applications (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  applicant_type ENUM('olevel','alevel') NOT NULL,
+  student_name VARCHAR(150) NOT NULL,
+  payload_json MEDIUMTEXT NOT NULL,
+  status ENUM('new','reviewed','admitted','rejected') NOT NULL DEFAULT 'new',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS academic_years (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(20) NOT NULL UNIQUE,
+  is_current TINYINT(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS terms (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  academic_year_id INT UNSIGNED NOT NULL,
+  name VARCHAR(40) NOT NULL,
+  term_number TINYINT NOT NULL,
+  start_date DATE DEFAULT NULL,
+  end_date DATE DEFAULT NULL,
+  is_current TINYINT(1) NOT NULL DEFAULT 0,
+  FOREIGN KEY (academic_year_id) REFERENCES academic_years(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS classes (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(40) NOT NULL UNIQUE,
+  level ENUM('olevel','alevel') NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS streams (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  class_id INT UNSIGNED NOT NULL,
+  name VARCHAR(40) NOT NULL,
+  UNIQUE KEY class_stream (class_id, name),
+  FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS subjects (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  code VARCHAR(20) DEFAULT NULL,
+  level ENUM('olevel','alevel','both') NOT NULL DEFAULT 'both',
+  is_active TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS students (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  admission_no VARCHAR(40) NOT NULL UNIQUE,
+  first_name VARCHAR(80) NOT NULL,
+  last_name VARCHAR(80) NOT NULL,
+  other_names VARCHAR(80) DEFAULT NULL,
+  gender ENUM('Male','Female') NOT NULL,
+  date_of_birth DATE DEFAULT NULL,
+  religion VARCHAR(60) DEFAULT NULL,
+  nationality VARCHAR(60) DEFAULT 'Ugandan',
+  photo_path VARCHAR(255) DEFAULT NULL,
+  boarding_status ENUM('Day','Boarding') NOT NULL DEFAULT 'Day',
+  house VARCHAR(80) DEFAULT NULL,
+  lin VARCHAR(40) DEFAULT NULL,
+  previous_school VARCHAR(150) DEFAULT NULL,
+  medical_notes TEXT,
+  address VARCHAR(255) DEFAULT NULL,
+  status ENUM('active','transferred','completed','suspended') NOT NULL DEFAULT 'active',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS guardians (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  student_id INT UNSIGNED NOT NULL,
+  full_name VARCHAR(150) NOT NULL,
+  relationship VARCHAR(40) NOT NULL,
+  phone VARCHAR(40) DEFAULT NULL,
+  whatsapp VARCHAR(40) DEFAULT NULL,
+  nin VARCHAR(40) DEFAULT NULL,
+  village VARCHAR(80) DEFAULT NULL,
+  district VARCHAR(80) DEFAULT NULL,
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS enrolments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  student_id INT UNSIGNED NOT NULL,
+  academic_year_id INT UNSIGNED NOT NULL,
+  class_id INT UNSIGNED NOT NULL,
+  stream_id INT UNSIGNED DEFAULT NULL,
+  boarding_status ENUM('Day','Boarding') NOT NULL DEFAULT 'Day',
+  enrolled_on DATE NOT NULL,
+  status ENUM('enrolled','promoted','repeated','left') NOT NULL DEFAULT 'enrolled',
+  UNIQUE KEY student_year (student_id, academic_year_id),
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+  FOREIGN KEY (academic_year_id) REFERENCES academic_years(id),
+  FOREIGN KEY (class_id) REFERENCES classes(id),
+  FOREIGN KEY (stream_id) REFERENCES streams(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS attendance (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  student_id INT UNSIGNED NOT NULL,
+  class_id INT UNSIGNED NOT NULL,
+  attendance_date DATE NOT NULL,
+  status ENUM('present','absent','late','excused') NOT NULL DEFAULT 'present',
+  remarks VARCHAR(180) DEFAULT NULL,
+  recorded_by INT UNSIGNED DEFAULT NULL,
+  UNIQUE KEY student_day (student_id, attendance_date),
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+  FOREIGN KEY (class_id) REFERENCES classes(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS assessments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  term_id INT UNSIGNED NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  weight DECIMAL(5,2) NOT NULL DEFAULT 100.00,
+  max_score DECIMAL(6,2) NOT NULL DEFAULT 100.00,
+  FOREIGN KEY (term_id) REFERENCES terms(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS marks (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  student_id INT UNSIGNED NOT NULL,
+  subject_id INT UNSIGNED NOT NULL,
+  assessment_id INT UNSIGNED NOT NULL,
+  class_id INT UNSIGNED NOT NULL,
+  score DECIMAL(6,2) DEFAULT NULL,
+  grade VARCHAR(8) DEFAULT NULL,
+  remarks VARCHAR(180) DEFAULT NULL,
+  entered_by INT UNSIGNED DEFAULT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY mark_unique (student_id, subject_id, assessment_id),
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+  FOREIGN KEY (subject_id) REFERENCES subjects(id),
+  FOREIGN KEY (assessment_id) REFERENCES assessments(id) ON DELETE CASCADE,
+  FOREIGN KEY (class_id) REFERENCES classes(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS grade_scales (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  level ENUM('olevel','alevel') NOT NULL,
+  min_score DECIMAL(6,2) NOT NULL,
+  max_score DECIMAL(6,2) NOT NULL,
+  grade VARCHAR(8) NOT NULL,
+  points DECIMAL(4,1) DEFAULT NULL,
+  remark VARCHAR(40) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS report_comments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  student_id INT UNSIGNED NOT NULL,
+  term_id INT UNSIGNED NOT NULL,
+  class_teacher_comment TEXT,
+  headteacher_comment TEXT,
+  conduct VARCHAR(80) DEFAULT NULL,
+  UNIQUE KEY student_term (student_id, term_id),
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+  FOREIGN KEY (term_id) REFERENCES terms(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS fee_structures (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  academic_year_id INT UNSIGNED NOT NULL,
+  term_id INT UNSIGNED NOT NULL,
+  class_id INT UNSIGNED DEFAULT NULL,
+  boarding_status ENUM('Day','Boarding','Any') NOT NULL DEFAULT 'Any',
+  item_name VARCHAR(120) NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  is_optional TINYINT(1) NOT NULL DEFAULT 0,
+  FOREIGN KEY (academic_year_id) REFERENCES academic_years(id),
+  FOREIGN KEY (term_id) REFERENCES terms(id),
+  FOREIGN KEY (class_id) REFERENCES classes(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS fee_invoices (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  student_id INT UNSIGNED NOT NULL,
+  term_id INT UNSIGNED NOT NULL,
+  invoice_no VARCHAR(40) NOT NULL UNIQUE,
+  total_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+  amount_paid DECIMAL(12,2) NOT NULL DEFAULT 0,
+  status ENUM('unpaid','partial','paid') NOT NULL DEFAULT 'unpaid',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY student_term_invoice (student_id, term_id),
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+  FOREIGN KEY (term_id) REFERENCES terms(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS fee_invoice_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  invoice_id INT UNSIGNED NOT NULL,
+  item_name VARCHAR(120) NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  FOREIGN KEY (invoice_id) REFERENCES fee_invoices(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS fee_payments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  invoice_id INT UNSIGNED NOT NULL,
+  student_id INT UNSIGNED NOT NULL,
+  receipt_no VARCHAR(40) NOT NULL UNIQUE,
+  amount DECIMAL(12,2) NOT NULL,
+  payment_method ENUM('Bank','Cash','Mobile Money','Cheque') NOT NULL DEFAULT 'Bank',
+  reference_no VARCHAR(80) DEFAULT NULL,
+  paid_on DATE NOT NULL,
+  received_by INT UNSIGNED DEFAULT NULL,
+  notes VARCHAR(255) DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (invoice_id) REFERENCES fee_invoices(id) ON DELETE CASCADE,
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED DEFAULT NULL,
+  action VARCHAR(80) NOT NULL,
+  details VARCHAR(255) DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+SET FOREIGN_KEY_CHECKS = 1;

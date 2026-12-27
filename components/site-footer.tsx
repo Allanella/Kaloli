@@ -5,9 +5,8 @@ import Link from 'next/link'
 import { Phone, Mail, MapPin } from 'lucide-react'
 
 export function SiteFooter() {
-  const [badgeLoaded, setBadgeLoaded] = useState(false)
+  const [badgeLoaded, setBadgeLoaded] = useState(true)
   const badgeSource = '/images/school-badge.png'
-  const fallbackBadge = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-kv7j1kFuiliMHehVyPm10Xb3zfcVzL.png'
   const whatsapp = '256779268469'
 
   return (
@@ -21,7 +20,7 @@ export function SiteFooter() {
                 <img src={badgeSource} alt="Badge"
                   className={`size-full object-contain transition-opacity duration-300 ${badgeLoaded ? 'opacity-100' : 'opacity-0'}`}
                   onLoad={() => setBadgeLoaded(true)}
-                  onError={(e) => { e.currentTarget.src = fallbackBadge }} />
+                  width={40} height={40} />
               </div>
               <h3 className="font-serif font-bold text-white text-lg">St. Kalooli Lwanga</h3>
             </div>
@@ -50,7 +49,8 @@ export function SiteFooter() {
               <li><Link href="/leadership" className="hover:text-white transition">School Leadership</Link></li>
               <li><Link href="/saint-of-the-day" className="hover:text-white transition">Saint of the Day</Link></li>
               <li><Link href="/contact" className="hover:text-white transition">Inquiry & Feedback</Link></li>
-              <li><Link href="/support" className="hover:text-white transition">Support / Donate</Link></li>
+                <li><Link href="/support" className="hover:text-white transition">Support / Donate</Link></li>
+                <li><a href="/admin/" className="hover:text-white transition">Staff admin</a></li>
             </ul>
           </div>
           <div>

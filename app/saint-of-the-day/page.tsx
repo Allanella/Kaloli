@@ -6,12 +6,15 @@ import {
   Calendar, Cross, Quote, Award
 } from 'lucide-react'
 import { saint } from '@/data/saint'
+import { SiteHeader } from '@/components/site-header'
 
 const attributeIcons = [Crown, BookOpen, Shield, Flame, Star]
 
 export default function SaintOfTheDayPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0d2338] via-[#142f4a] to-[#0d2338] text-white">
+
+      <SiteHeader />
 
       {/* Top Banner */}
       <div className="bg-[#bd703f] text-white text-xs py-2 px-4">

@@ -1,21 +1,25 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Menu, X, Phone, Mail, HandHeart } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { usePathname } from 'next/navigation'
+import { Menu, X, Phone, Mail, HandHeart, ArrowRight, ChevronDown } from 'lucide-react'
 
 const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'About', href: '/about' },
-  { name: 'History', href: '/history' },
   { name: 'Academics', href: '/academics' },
   { name: 'Admissions', href: '/admissions' },
-  { name: 'Downloads', href: '/downloads' },
   { name: 'Gallery', href: '/gallery' },
   { name: 'Leadership', href: '/leadership' },
-  { name: 'Saint', href: '/saint-of-the-day' },
   { name: 'Contact', href: '/contact' },
+]
+
+const moreLinks = [
+  { name: 'History', href: '/history' },
+  { name: 'Downloads', href: '/downloads' },
+  { name: 'Saint of the Day', href: '/saint-of-the-day' },
+  { name: 'Support Us', href: '/support' },
 ]
 
 export const schoolInfo = {
@@ -26,94 +30,159 @@ export const schoolInfo = {
   whatsapp: '256779268469',
 }
 
+function isActive(pathname: string, href: string) {
+  if (href === '/') return pathname === '/'
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
 export function SiteHeader() {
+  const pathname = usePathname()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [badgeLoaded, setBadgeLoaded] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreRef = useRef<HTMLDivElement>(null)
   const badgeSource = '/images/school-badge.png'
-  const fallbackBadge = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-kv7j1kFuiliMHehVyPm10Xb3zfcVzL.png'
+  const moreActive = moreLinks.some((link) => isActive(pathname, link.href))
+
+  useEffect(() => {
+    setMobileMenuOpen(false)
+    setMoreOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    function onPointerDown(event: MouseEvent) {
+      if (!moreRef.current?.contains(event.target as Node)) setMoreOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    return () => document.removeEventListener('mousedown', onPointerDown)
+  }, [])
 
   return (
-    <>
-      {/* Top Banner */}
-      <div className="bg-[#142f4a]/85 backdrop-blur-md text-slate-200 text-xs py-2 px-4 border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5">
-              <Phone size={13} className="text-[#e7bd5f]" /> {schoolInfo.phone}
-            </span>
-            <span className="hidden md:flex items-center gap-1.5">
+    <div className="sticky top-0 z-50 print:hidden">
+      <div className="bg-[#0b1c2e] text-slate-200">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <a href={`tel:${schoolInfo.phone.replace(/\s/g, '')}`} className="flex items-center gap-1.5 truncate hover:text-white">
+              <Phone size={13} className="shrink-0 text-[#e7bd5f]" /> {schoolInfo.phone}
+            </a>
+            <a href={`mailto:${schoolInfo.email}`} className="hidden items-center gap-1.5 hover:text-white md:flex">
               <Mail size={13} className="text-[#e7bd5f]" /> {schoolInfo.email}
-            </span>
+            </a>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="bg-[#bd703f]/30 text-[#e7bd5f] px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase">
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="rounded-full bg-[#e7bd5f]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#e7bd5f]">
               Admissions Open 2026
             </span>
-            <Link href="/support" className="hover:text-white transition flex items-center gap-1">
+            <Link href="/support" className="hidden items-center gap-1 hover:text-white sm:flex">
               <HandHeart size={12} /> Support Us
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Main Navbar */}
-      <header className="sticky top-0 z-50 bg-[#142f4a]/85 backdrop-blur-md border-b border-white/10 text-white">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative size-12 rounded-full bg-white p-1 shadow-lg ring-2 ring-[#e7bd5f]/40 group-hover:ring-[#e7bd5f]/70 transition-all overflow-hidden shrink-0">
-              {!badgeLoaded && <div className="absolute inset-0 bg-slate-200 animate-pulse rounded-full" />}
-              <img src={badgeSource} alt="School Badge"
-                className={`size-full object-contain transition-opacity duration-300 ${badgeLoaded ? 'opacity-100' : 'opacity-0'}`}
-                onLoad={() => setBadgeLoaded(true)}
-                onError={(e) => { e.currentTarget.src = fallbackBadge; setBadgeLoaded(true) }} />
+      <header className="border-b border-[#e7bd5f]/25 bg-[#142f4a]/95 text-white shadow-[0_12px_40px_rgba(8,20,34,0.35)] backdrop-blur-xl">
+        <div className="mx-auto flex h-[4.75rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link href="/" className="flex min-w-0 items-center gap-3">
+            <div className="size-12 shrink-0 overflow-hidden rounded-full bg-white p-1 shadow-md ring-2 ring-[#e7bd5f]/60">
+              <img src={badgeSource} alt="School Badge" className="size-full object-contain" width={48} height={48} />
             </div>
-            <div>
-              <p className="font-serif font-bold text-base leading-none tracking-tight">St. Kalooli Lwanga</p>
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#e7bd5f] mt-1">SS Mulajje</p>
+            <div className="min-w-0">
+              <p className="truncate font-serif text-base font-bold leading-none tracking-tight sm:text-lg">St. Kalooli Lwanga</p>
+              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#e7bd5f]">SS Mulajje</p>
             </div>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-3">
-            {navLinks.map((link) => (
-              <Link key={link.name} href={link.href}
-                className="text-xs font-medium text-slate-200 hover:text-[#e7bd5f] transition-colors relative group">
-                {link.name}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#e7bd5f] group-hover:w-full transition-all duration-300" />
-              </Link>
-            ))}
+          <nav className="hidden items-center rounded-full border border-white/10 bg-white/5 p-1 xl:flex">
+            {navLinks.map((link) => {
+              const active = isActive(pathname, link.href)
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`rounded-full px-3 py-2 text-sm font-medium transition ${
+                    active ? 'bg-[#e7bd5f] text-[#142f4a] shadow-sm' : 'text-slate-100 hover:bg-white/10 hover:text-[#e7bd5f]'
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              )
+            })}
+            <div className="relative" ref={moreRef}>
+              <button
+                type="button"
+                onClick={() => setMoreOpen((open) => !open)}
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-medium transition ${
+                  moreActive || moreOpen ? 'bg-[#e7bd5f] text-[#142f4a]' : 'text-slate-100 hover:bg-white/10 hover:text-[#e7bd5f]'
+                }`}
+                aria-expanded={moreOpen}
+              >
+                More <ChevronDown size={14} className={`transition ${moreOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {moreOpen && (
+                <div className="absolute right-0 mt-3 w-52 overflow-hidden rounded-2xl border border-white/10 bg-[#0d2338] p-2 shadow-2xl">
+                  {moreLinks.map((link) => (
+                    <Link
+                      key={link.name}
+                      href={link.href}
+                      onClick={() => setMoreOpen(false)}
+                      className={`block rounded-xl px-3 py-2.5 text-sm ${
+                        isActive(pathname, link.href)
+                          ? 'bg-[#e7bd5f]/15 text-[#e7bd5f]'
+                          : 'text-slate-100 hover:bg-white/10 hover:text-[#e7bd5f]'
+                      }`}
+                    >
+                      {link.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
           </nav>
 
-          <div className="hidden lg:flex items-center gap-3">
-            <Link href="/support" className="text-sm font-medium text-[#e7bd5f] hover:text-white transition-colors flex items-center gap-1.5">
-              <HandHeart size={15} /> Donate
+          <div className="hidden items-center xl:flex">
+            <Link
+              href="/admissions/apply"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#c9844a] to-[#bd703f] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#bd703f]/30 transition hover:brightness-110"
+            >
+              Apply Now <ArrowRight size={15} />
             </Link>
-            <Button className="bg-[#bd703f] hover:bg-[#a65c4b] text-white rounded-full px-6 font-semibold shadow-lg shadow-[#bd703f]/30 transition-all hover:shadow-[#bd703f]/50">
-              <Link href="/admissions/apply">Apply Now</Link>
-            </Button>
           </div>
 
-          <button type="button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-slate-200 hover:text-white transition" aria-label="Toggle Navigation Menu">
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="rounded-full border border-white/15 p-2 text-slate-100 xl:hidden"
+            aria-label="Toggle Navigation Menu"
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
 
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-[#142f4a]/95 backdrop-blur-md border-t border-white/10 px-6 py-4 space-y-3">
-            {navLinks.map((link) => (
-              <Link key={link.name} href={link.href} onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm font-medium text-slate-200 hover:text-[#e7bd5f] py-1.5 transition-colors">
-                {link.name}
-              </Link>
-            ))}
-            <div className="pt-2">
-              <Button className="w-full bg-[#bd703f] hover:bg-[#a65c4b] text-white rounded-full font-semibold">
-                <Link href="/admissions/apply" onClick={() => setMobileMenuOpen(false)}>Apply Now</Link>
-              </Button>
+          <div className="border-t border-white/10 bg-[#0d2338] px-4 py-4 xl:hidden">
+            <div className="grid grid-cols-2 gap-2">
+              {[...navLinks, ...moreLinks].map((link) => (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`rounded-xl px-3 py-3 text-sm font-medium ${
+                    isActive(pathname, link.href) ? 'bg-[#e7bd5f] text-[#142f4a]' : 'bg-white/5 text-slate-100'
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              ))}
             </div>
+            <Link
+              href="/admissions/apply"
+              onClick={() => setMobileMenuOpen(false)}
+              className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#bd703f] px-5 py-3 text-sm font-semibold text-white"
+            >
+              Apply Now <ArrowRight size={15} />
+            </Link>
           </div>
         )}
       </header>
-    </>
+    </div>
   )
 }

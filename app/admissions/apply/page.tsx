@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
+import { postCms } from '@/lib/cms'
 
 export default function ApplyPage() {
   const [applicantType, setApplicantType] = useState<'olevel' | 'alevel'>('olevel')
@@ -62,8 +63,9 @@ export default function ApplyPage() {
     return 'Division U'
   }
 
-  const handleOlevelSubmit = (e: React.FormEvent) => {
+  const handleOlevelSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    await postCms('application', { applicantType: 'olevel', studentName: olevelData.studentName, ...olevelData })
     const total = calculatePleTotal()
     const division = calculateDivision(total)
 
@@ -104,8 +106,9 @@ export default function ApplyPage() {
     setTimeout(() => setFormSubmitted(false), 8000)
   }
 
-  const handleAlevelSubmit = (e: React.FormEvent) => {
+  const handleAlevelSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    await postCms('application', { applicantType: 'alevel', studentName: alevelData.studentName, ...alevelData })
 
     const message = `*NEW S.5 APPLICATION (A'LEVEL)*\n\n` +
       `*Student:* ${alevelData.studentName}\n` +

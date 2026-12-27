@@ -1,10 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Play, Sparkles, X } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
+import { FastImage } from '@/components/fast-image'
+import { loadCms } from '@/lib/cms'
 
 export default function GalleryPage() {
   const [activeTab, setActiveTab] = useState<'all' | 'mdd' | 'academics' | 'events'>('all')
@@ -19,7 +21,14 @@ export default function GalleryPage() {
   } | null>(null)
 
   // ============ FULL GALLERY DATA ============
-  const galleryImages = [
+  const defaultGallery: {
+    src: string
+    title: string
+    category: string
+    description: string
+    isVideo?: boolean
+    thumbnail?: string
+  }[] = [
     // Agric Video + Images (Added thumbnail: agric1.jpeg)
     { 
       src: '/images/agric.mp4', 
@@ -88,6 +97,22 @@ export default function GalleryPage() {
     { src: '/images/WhatsApp Image 2026-09-23 at 1.02.22 PM.jpeg', title: 'School Moment', category: 'events', description: 'Recent school activity' },
   ]
 
+  const [galleryImages, setGalleryImages] = useState(defaultGallery)
+
+  useEffect(() => {
+    loadCms().then((payload) => {
+      if (!payload?.gallery.length) return
+      setGalleryImages(payload.gallery.map((item) => ({
+        src: item.file_path.startsWith('/') ? item.file_path : `/${item.file_path}`,
+        title: item.title,
+        category: item.category === 'campus' ? 'events' : item.category,
+        description: item.description || '',
+        isVideo: item.media_type === 'video',
+        thumbnail: item.file_path.startsWith('/') ? item.file_path : `/${item.file_path}`,
+      })))
+    })
+  }, [])
+
   const filteredImages = activeTab === 'all' 
     ? galleryImages 
     : galleryImages.filter(img => img.category === activeTab)
@@ -143,18 +168,16 @@ export default function GalleryPage() {
             <div 
               key={i} 
               onClick={() => setSelectedMedia(img)}
-              className="group relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#142f4a] to-[#1a3a5c] border border-white/10 aspect-square shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1 cursor-pointer"
+              className="group cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#10283f] shadow-xl transition-all hover:-translate-y-1 hover:shadow-2xl"
             >
-              {/* Display thumbnail if it's a video, otherwise display the image */}
+              <div className="relative aspect-[4/3] overflow-hidden bg-[#0b1c2e]">
               {img.isVideo ? (
                 <div className="relative size-full">
-                  <img 
-                    src={img.thumbnail} 
-                    alt={img.title} 
-                    className="size-full object-cover transition duration-500 group-hover:scale-110" 
-                    loading="lazy" 
+                  <FastImage
+                    src={img.thumbnail || img.src}
+                    alt={img.title}
+                    className="size-full object-contain object-center"
                   />
-                  {/* Video Play Button Overlay */}
                   <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/10 transition-colors">
                     <div className="size-16 rounded-full bg-[#1f9d58]/90 flex items-center justify-center shadow-xl transform group-hover:scale-110 transition-transform">
                       <Play size={28} className="text-white ml-1" fill="white" />
@@ -162,18 +185,16 @@ export default function GalleryPage() {
                   </div>
                 </div>
               ) : (
-                <img 
-                  src={img.src} 
-                  alt={img.title} 
-                  className="size-full object-cover transition duration-500 group-hover:scale-110" 
-                  loading="lazy" 
+                <FastImage
+                  src={img.src}
+                  alt={img.title}
+                  className="size-full object-contain object-center"
                 />
               )}
-              
-              {/* Hover Text Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-end text-white">
-                <p className="text-sm font-semibold">{img.title}</p>
-                <p className="text-[11px] text-white/70 mt-1 line-clamp-2">{img.description}</p>
+              </div>
+              <div className="p-3">
+                <p className="text-sm font-semibold text-white">{img.title}</p>
+                <p className="mt-1 line-clamp-2 text-[11px] text-white/70">{img.description}</p>
               </div>
             </div>
           ))}

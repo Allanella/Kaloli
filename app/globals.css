@@ -165,4 +165,10 @@
   .font-serif {
     font-family: 'Playfair Display', Georgia, serif;
   }
+  picture {
+    display: contents;
+  }
+  html {
+    scroll-padding-top: 8rem;
+  }
 }

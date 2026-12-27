@@ -3,26 +3,28 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
-  GraduationCap, BookOpen, Award, Users, ArrowRight, Phone, Mail, MapPin, Sparkles,
-  ChevronRight, Heart, ShieldCheck, Music, Menu, X, HandHeart, Laptop, Globe, Trophy,
-  Palette, Flag, Star, BookMarked, CheckCircle2, Languages, FlaskConical, Calculator,
-  User, Calendar, Home, FileText, Send, Check, Cross, Quote, Flame, Crown,
-  HeartPulse, Download, MessageSquare, AlertCircle, Building, Atom, Beaker, Play
+  GraduationCap, BookOpen, Award, ArrowRight, Phone, Mail, MapPin, Sparkles,
+  ChevronRight, Heart, ShieldCheck, Music, HandHeart, Laptop, Globe, Trophy,
+  Palette, Flag, Star, BookMarked, CheckCircle2, FileText, Cross, Quote, Crown,
+  Download, MessageSquare, Atom, Play
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { FastImage } from '@/components/fast-image'
+import { SiteHeader } from '@/components/site-header'
+import { loadCms, settingMap } from '@/lib/cms'
 
 export default function LandingPage() {
   const [activeTab, setActiveTab] = useState<'all' | 'mdd' | 'academics' | 'events'>('all')
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [currentSlide, setCurrentSlide] = useState(0)
-  const [badgeLoaded, setBadgeLoaded] = useState(false)
+  const [badgeLoaded, setBadgeLoaded] = useState(true)
+  const [cmsGallery, setCmsGallery] = useState<{ src: string; title: string; category: string; description: string; isVideo?: boolean }[] | null>(null)
+  const [cmsLeadership, setCmsLeadership] = useState<{ name: string; role: string; image: string }[] | null>(null)
+  const [cmsSettings, setCmsSettings] = useState<Record<string, string>>({})
 
   const badgeSource = '/images/school-badge.png'
-  const fallbackBadge = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-kv7j1kFuiliMHehVyPm10Xb3zfcVzL.png'
 
   const backgroundSlides = [
     '/images/background.jpg',
-    '/images/back1.jpg',
+    '/back1.jpg',
   ]
 
   useEffect(() => {
@@ -33,9 +35,30 @@ export default function LandingPage() {
   }, [backgroundSlides.length])
 
   useEffect(() => {
-    backgroundSlides.forEach((src) => {
-      const img = new window.Image()
-      img.src = src
+    const img = new window.Image()
+    img.src = backgroundSlides[0]
+  }, [])
+
+  useEffect(() => {
+    loadCms().then((payload) => {
+      if (!payload) return
+      setCmsSettings(settingMap(payload))
+      if (payload.gallery.length) {
+        setCmsGallery(payload.gallery.map((item) => ({
+          src: item.file_path.startsWith('/') ? item.file_path : `/${item.file_path}`,
+          title: item.title,
+          category: item.category === 'campus' ? 'events' : item.category,
+          description: item.description || '',
+          isVideo: item.media_type === 'video',
+        })))
+      }
+      if (payload.leadership.length) {
+        setCmsLeadership(payload.leadership.filter((person) => person.group_name === 'current').map((person) => ({
+          name: person.full_name,
+          role: person.role_title,
+          image: person.photo_path ? (person.photo_path.startsWith('/') ? person.photo_path : `/${person.photo_path}`) : '/images/school-badge.png',
+        })))
+      }
     })
   }, [])
 
@@ -144,28 +167,17 @@ export default function LandingPage() {
     { src: '/images/WhatsApp Image 2026-09-23 at 1.02.22 PM.jpeg', title: 'School Moment', category: 'events', description: 'Recent school activity' },
   ]
 
-  const filteredGallery = activeTab === 'all' ? galleryPreview : galleryPreview.filter(item => item.category === activeTab)
-
-  const navLinks = [
-    { name: 'Home', href: '/' },
-    { name: 'About', href: '/about' },
-    { name: 'History', href: '/history' },
-    { name: 'Academics', href: '/academics' },
-    { name: 'Admissions', href: '/admissions' },
-    { name: 'Downloads', href: '/downloads' },
-    { name: 'Gallery', href: '/gallery' },
-    { name: 'Leadership', href: '/leadership' },
-    { name: 'Saint', href: '/saint-of-the-day' },
-    { name: 'Contact', href: '/contact' },
-  ]
+  const liveGallery = cmsGallery ?? galleryPreview
+  const liveLeadership = cmsLeadership ?? leadership
+  const filteredGallery = (activeTab === 'all' ? liveGallery : liveGallery.filter(item => item.category === activeTab)).slice(0, 8)
 
   const schoolInfo = {
     name: 'St. Kalooli Lwanga SS Mulajje',
     shortName: 'St. Kalooli Lwanga',
     motto: 'Only the Best is Good Enough',
-    phone: '+256 779 268 469',
-    alternativePhone: '+256 705 400 493',
-    email: 'skalssm.2013@gmail.com',
+    phone: cmsSettings.phone || '+256 779 268 469',
+    alternativePhone: cmsSettings.alternative_phone || '+256 705 400 493',
+    email: cmsSettings.email || 'skalssm.2013@gmail.com',
     location: 'Mulajje/Ndyalumu Village, Kyampisi Parish, Bamunanika Sub-county, Bamunanika County, Luweero District, Central Uganda',
     whatsapp: '256779268469',
     founded: '1986',
@@ -204,90 +216,10 @@ export default function LandingPage() {
 
       {/* ============ CONTENT WRAPPER ============ */}
       <div className="relative z-10">
-
-        {/* Top Banner */}
-        <div className="bg-[#142f4a]/85 backdrop-blur-md text-slate-200 text-xs py-2 px-4 border-b border-white/10">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-            <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5">
-                <Phone size={13} className="text-[#e7bd5f]" /> {schoolInfo.phone}
-              </span>
-              <span className="hidden md:flex items-center gap-1.5">
-                <Mail size={13} className="text-[#e7bd5f]" /> {schoolInfo.email}
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="bg-[#bd703f]/30 text-[#e7bd5f] px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase">
-                Admissions Open 2026
-              </span>
-              <Link href="/support" className="hover:text-white transition flex items-center gap-1">
-                <HandHeart size={12} /> Support Us
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Navbar */}
-        <header className="sticky top-0 z-50 bg-[#142f4a]/85 backdrop-blur-md border-b border-white/10 text-white">
-          <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="relative size-12 rounded-full bg-white p-1 shadow-lg ring-2 ring-[#e7bd5f]/40 group-hover:ring-[#e7bd5f]/70 transition-all overflow-hidden shrink-0">
-                {!badgeLoaded && <div className="absolute inset-0 bg-slate-200 animate-pulse rounded-full" />}
-                <img src={badgeSource} alt="School Badge"
-                  className={`size-full object-contain transition-opacity duration-300 ${badgeLoaded ? 'opacity-100' : 'opacity-0'}`}
-                  onLoad={() => setBadgeLoaded(true)}
-                  onError={(e) => { e.currentTarget.src = fallbackBadge; setBadgeLoaded(true) }} />
-              </div>
-              <div>
-                <p className="font-serif font-bold text-base leading-none tracking-tight">St. Kalooli Lwanga</p>
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#e7bd5f] mt-1">SS Mulajje</p>
-              </div>
-            </Link>
-
-            <nav className="hidden lg:flex items-center gap-3">
-              {navLinks.map((link) => (
-                <Link key={link.name} href={link.href}
-                  className="text-xs font-medium text-slate-200 hover:text-[#e7bd5f] transition-colors relative group">
-                  {link.name}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#e7bd5f] group-hover:w-full transition-all duration-300" />
-                </Link>
-              ))}
-            </nav>
-
-            <div className="hidden lg:flex items-center gap-3">
-              <Link href="/support" className="text-sm font-medium text-[#e7bd5f] hover:text-white transition-colors flex items-center gap-1.5">
-                <HandHeart size={15} /> Donate
-              </Link>
-              <Button className="bg-[#bd703f] hover:bg-[#a65c4b] text-white rounded-full px-6 font-semibold shadow-lg shadow-[#bd703f]/30 transition-all hover:shadow-[#bd703f]/50">
-                <Link href="/admissions/apply">Apply Now</Link>
-              </Button>
-            </div>
-
-            <button type="button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 text-slate-200 hover:text-white transition" aria-label="Toggle Navigation Menu">
-              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-
-          {mobileMenuOpen && (
-            <div className="lg:hidden bg-[#142f4a]/95 backdrop-blur-md border-t border-white/10 px-6 py-4 space-y-3">
-              {navLinks.map((link) => (
-                <Link key={link.name} href={link.href} onClick={() => setMobileMenuOpen(false)}
-                  className="block text-sm font-medium text-slate-200 hover:text-[#e7bd5f] py-1.5 transition-colors">
-                  {link.name}
-                </Link>
-              ))}
-              <div className="pt-2">
-                <Button className="w-full bg-[#bd703f] hover:bg-[#a65c4b] text-white rounded-full font-semibold">
-                  <Link href="/admissions/apply" onClick={() => setMobileMenuOpen(false)}>Apply Now</Link>
-                </Button>
-              </div>
-            </div>
-          )}
-        </header>
+        <SiteHeader />
 
         {/* ============ HERO ============ */}
-        <section className="relative text-white py-24 lg:py-32">
+        <section className="relative text-white py-10 lg:py-14">
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid lg:grid-cols-12 gap-12 items-center">
               <div className="lg:col-span-7 space-y-8 text-center lg:text-left">
@@ -295,7 +227,7 @@ export default function LandingPage() {
                   <Sparkles size={14} /> Catholic Founded · Government Aided Since 2011
                 </div>
 
-                <h1 className="text-4xl sm:text-6xl lg:text-7xl font-serif font-bold leading-[1.05] tracking-tight drop-shadow-2xl">
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold leading-[1.08] tracking-tight drop-shadow-2xl">
                   A Foundation for <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e7bd5f] via-[#f3d387] to-[#bd703f]">
                     Purposeful Lives
@@ -341,7 +273,7 @@ export default function LandingPage() {
               </div>
 
               {/* Badge Card */}
-              <div className="lg:col-span-5 relative">
+              <div className="lg:col-span-5 relative px-4 pb-8 sm:px-8">
                 <div className="relative mx-auto max-w-sm">
                   <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-[#bd703f]/50 via-[#e7bd5f]/30 to-transparent opacity-70 blur-3xl" />
                   <div className="relative rounded-[1.75rem] overflow-hidden border border-white/30 bg-white/95 backdrop-blur-xl shadow-2xl">
@@ -354,7 +286,7 @@ export default function LandingPage() {
                           <img src={badgeSource} alt="Official Badge"
                             className={`size-full object-contain transition-opacity duration-300 ${badgeLoaded ? 'opacity-100' : 'opacity-0'}`}
                             onLoad={() => setBadgeLoaded(true)}
-                            onError={(e) => { e.currentTarget.src = fallbackBadge; setBadgeLoaded(true) }} />
+                            width={160} height={160} />
                         </div>
                       </div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#bd703f] mb-1">St. Kalooli Lwanga</p>
@@ -412,8 +344,8 @@ export default function LandingPage() {
         <section className="max-w-7xl mx-auto px-6 py-16" id="about">
           <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-white/40 shadow-2xl overflow-hidden">
             <div className="grid lg:grid-cols-2 gap-0 items-stretch">
-              <div className="relative min-h-[350px] bg-[#dce3e7]">
-                <img src="/images/PARENTS.jpg" alt="St. Kalooli Lwanga SS Mulajje campus" className="size-full object-cover absolute inset-0" loading="lazy" />
+              <div className="relative flex min-h-[350px] items-center justify-center bg-[#dce3e7]">
+                <FastImage src="/images/PARENTS.jpg" alt="St. Kalooli Lwanga SS Mulajje campus" className="h-full w-full object-contain" />
                 <div className="absolute bottom-5 left-5 rounded-xl bg-[#142f4a] px-5 py-4 text-white shadow-lg">
                   <p className="font-serif text-3xl text-[#e7bd5f]">{schoolInfo.founded}</p>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-white/70">Established</p>
@@ -557,20 +489,18 @@ export default function LandingPage() {
             </h2>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
-            {leadership.map((person, i) => (
+            {liveLeadership.map((person, i) => (
               <div key={i} className="group bg-white/95 backdrop-blur-md rounded-2xl overflow-hidden border border-white/40 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-br from-[#142f4a] to-[#1a3a5c]">
-                  <img
+                <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#efe6d6]">
+                  <FastImage
                     src={person.image}
                     alt={person.name}
-                    className="size-full object-cover object-top transition duration-500 group-hover:scale-105"
-                    loading="lazy"
-                    onError={(e) => { e.currentTarget.style.opacity = '0' }}
+                    className="size-full object-contain object-center"
                   />
                 </div>
-                <div className="p-3 lg:p-4 text-center">
-                  <h3 className="font-serif text-sm lg:text-base font-bold text-[#142f4a]">{person.name}</h3>
-                  <p className="text-[10px] lg:text-xs font-semibold uppercase tracking-wider text-[#bd703f] mt-1.5">{person.role}</p>
+                <div className="p-4 text-center">
+                  <h3 className="font-serif text-sm lg:text-base font-bold leading-snug text-[#142f4a]">{person.name}</h3>
+                  <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#bd703f]">{person.role}</p>
                 </div>
               </div>
             ))}
@@ -588,23 +518,11 @@ export default function LandingPage() {
             <div className="grid lg:grid-cols-12 gap-0 items-stretch">
 
               {/* Left — Poster Image */}
-              <div className="lg:col-span-5 relative bg-[#0d2338] overflow-hidden">
-                <img
+              <div className="lg:col-span-5 relative flex items-center justify-center bg-[#f4ead7] p-4 sm:p-6">
+                <FastImage
                   src="/images/saintPic.jpeg"
                   alt="Saint Kalooli Lwanga — Uganda Martyr Leader"
-                  className="size-full object-cover object-center min-h-[400px] lg:min-h-full"
-                  loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none'
-                    const parent = e.currentTarget.parentElement
-                    if (parent) {
-                      parent.classList.add(
-                        'bg-gradient-to-br',
-                        'from-[#bd703f]',
-                        'to-[#142f4a]'
-                      )
-                    }
-                  }}
+                  className="h-auto w-full max-h-[720px] object-contain"
                 />
                 <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#e7bd5f] text-[#142f4a] text-[10px] font-bold uppercase tracking-widest shadow-lg">
                   <Crown size={11} /> Saint of the Day
@@ -697,25 +615,26 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredGallery.map((img, i) => (
-              <div key={i} className="group relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#142f4a] to-[#1a3a5c] border border-white/30 aspect-square shadow-xl hover:shadow-2xl transition-shadow">
-                {img.isVideo ? (
-                  <div className="size-full flex items-center justify-center bg-gradient-to-br from-[#1f9d58] to-[#142f4a]">
-                    <div className="text-center">
-                      <Play size={48} className="text-white mx-auto mb-2" fill="white" />
-                      <p className="text-xs font-bold uppercase tracking-widest text-white">Video</p>
+              <div key={i} className="group overflow-hidden rounded-2xl border border-white/30 bg-white shadow-xl transition-shadow hover:shadow-2xl">
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#10283f]">
+                  {img.isVideo ? (
+                    <div className="flex size-full items-center justify-center bg-gradient-to-br from-[#1f9d58] to-[#142f4a]">
+                      <div className="text-center">
+                        <Play size={48} className="mx-auto mb-2 text-white" fill="white" />
+                        <p className="text-xs font-bold uppercase tracking-widest text-white">Video</p>
+                      </div>
                     </div>
-                  </div>
-                ) : (
-                  <img 
-                    src={img.src} 
-                    alt={img.title} 
-                    className="size-full object-cover transition duration-500 group-hover:scale-110" 
-                    loading="lazy" 
-                  />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end text-white">
-                  <p className="text-xs font-semibold">{img.title}</p>
-                  <p className="text-[10px] text-white/70 mt-0.5 line-clamp-2">{img.description}</p>
+                  ) : (
+                    <FastImage
+                      src={img.src}
+                      alt={img.title}
+                      className="size-full object-contain object-center"
+                    />
+                  )}
+                </div>
+                <div className="p-3 text-left">
+                  <p className="text-sm font-semibold text-[#142f4a]">{img.title}</p>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{img.description}</p>
                 </div>
               </div>
             ))}
@@ -1058,7 +977,7 @@ export default function LandingPage() {
                   <img src={badgeSource} alt="Badge"
                     className={`size-full object-contain transition-opacity duration-300 ${badgeLoaded ? 'opacity-100' : 'opacity-0'}`}
                     onLoad={() => setBadgeLoaded(true)}
-                    onError={(e) => { e.currentTarget.src = fallbackBadge }} />
+                    width={40} height={40} />
                 </div>
                 <h3 className="font-serif font-bold text-white text-lg">St. Kalooli Lwanga</h3>
               </div>

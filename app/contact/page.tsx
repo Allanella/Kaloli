@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
+import { postCms } from '@/lib/cms'
 
 export default function ContactPage() {
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false)
@@ -21,8 +22,9 @@ export default function ContactPage() {
     setFeedbackData({ ...feedbackData, [e.target.name]: e.target.value })
   }
 
-  const handleFeedbackSubmit = (e: React.FormEvent) => {
+  const handleFeedbackSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    await postCms('inquiry', feedbackData)
     const message =
       `*NEW INQUIRY / FEEDBACK*\n\n` +
       `*Name:* ${feedbackData.name}\n` +

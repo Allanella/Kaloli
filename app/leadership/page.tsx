@@ -2,18 +2,15 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { SiteHeader } from '@/components/site-header'
 import {
-  ArrowLeft, Users, Award, ShieldCheck, GraduationCap,
+  ArrowLeft, Users, ShieldCheck,
   Sparkles, Mail, Phone, Heart, BookOpen, Quote, Star,
-  Crown, History, UserCheck, Building
+  Crown, History, UserCheck
 } from 'lucide-react'
 
 export default function LeadershipPage() {
-  const [badgeLoaded, setBadgeLoaded] = useState(false)
   const [activeFilter, setActiveFilter] = useState<'current' | 'former' | 'staff'>('current')
-
-  const badgeSource = '/images/school-badge.png'
-  const fallbackBadge = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-kv7j1kFuiliMHehVyPm10Xb3zfcVzL.png'
 
   // ============ CURRENT LEADERSHIP ============
   const currentLeadership = [
@@ -89,45 +86,7 @@ export default function LeadershipPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0d2338] via-[#142f4a] to-[#0d2338] text-white">
 
-      {/* Top banner */}
-      <div className="bg-[#bd703f] text-white text-xs py-2 px-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <span className="font-bold uppercase tracking-widest flex items-center gap-2">
-            <Users size={13} /> Our Leadership
-          </span>
-          <Link href="/" className="hover:underline flex items-center gap-1">
-            <ArrowLeft size={12} /> Back to Home
-          </Link>
-        </div>
-      </div>
-
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-[#142f4a]/95 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative size-12 rounded-full bg-white p-1 shadow-lg ring-2 ring-[#e7bd5f]/40 group-hover:ring-[#e7bd5f]/70 transition-all overflow-hidden shrink-0">
-              {!badgeLoaded && <div className="absolute inset-0 bg-slate-200 animate-pulse rounded-full" />}
-              <img
-                src={badgeSource}
-                alt="School Badge"
-                className={`size-full object-contain transition-opacity duration-300 ${badgeLoaded ? 'opacity-100' : 'opacity-0'}`}
-                onLoad={() => setBadgeLoaded(true)}
-                onError={(e) => { e.currentTarget.src = fallbackBadge; setBadgeLoaded(true) }}
-              />
-            </div>
-            <div>
-              <p className="font-serif font-bold text-base leading-none tracking-tight text-white">St. Kalooli Lwanga</p>
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#e7bd5f] mt-1">SS Mulajje</p>
-            </div>
-          </Link>
-          <Link
-            href="/"
-            className="text-sm font-medium text-slate-200 hover:text-[#e7bd5f] transition-colors flex items-center gap-1.5"
-          >
-            <ArrowLeft size={15} /> Home
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
 
       {/* Hero */}
       <section className="relative overflow-hidden py-20 lg:py-24">
@@ -214,11 +173,11 @@ export default function LeadershipPage() {
                 {i === 0 ? (
                   <>
                     {/* Featured card (Headteacher) */}
-                    <div className="relative lg:w-2/5 aspect-[4/5] lg:aspect-auto overflow-hidden bg-gradient-to-br from-[#142f4a] to-[#0d2338]">
+                    <div className="relative flex min-h-[320px] items-center justify-center bg-[#efe6d6] lg:w-2/5">
                       <img
                         src={person.image}
                         alt={person.name}
-                        className="size-full object-cover object-top transition duration-500 group-hover:scale-105"
+                        className="max-h-[520px] w-full object-contain object-center"
                         loading="eager"
                         onError={(e) => { e.currentTarget.style.opacity = '0' }}
                       />
@@ -246,15 +205,14 @@ export default function LeadershipPage() {
                 ) : (
                   <>
                     {/* Regular administration card */}
-                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-br from-[#142f4a] to-[#0d2338]">
+                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#efe6d6]">
                       <img
                         src={person.image}
                         alt={person.name}
-                        className="size-full object-cover object-top transition duration-500 group-hover:scale-105"
+                        className="size-full object-contain object-center"
                         loading="lazy"
                         onError={(e) => { e.currentTarget.style.opacity = '0' }}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0d2338]/90 via-transparent to-transparent" />
                     </div>
                     <div className="p-5 lg:p-6">
                       <h3 className="font-serif text-lg lg:text-xl font-bold text-white leading-tight">
@@ -353,15 +311,14 @@ export default function LeadershipPage() {
                 key={i}
                 className="group bg-white/5 backdrop-blur-md rounded-2xl overflow-hidden border border-white/10 shadow-xl hover:border-[#e7bd5f]/40 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
               >
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-br from-[#142f4a] to-[#0d2338]">
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#efe6d6]">
                   <img
                     src={person.image}
                     alt={person.name}
-                    className="size-full object-cover object-top transition duration-500 group-hover:scale-105"
+                    className="size-full object-contain object-center"
                     loading="lazy"
                     onError={(e) => { e.currentTarget.style.opacity = '0' }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0d2338]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
                 <div className="p-3 lg:p-4 text-center">
                   <h3 className="font-serif text-sm lg:text-base font-bold text-white">{person.name}</h3>
